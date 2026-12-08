@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BTC Desk Live</title>
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BTC Desk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<style>
+:root{--bg:#0b0d10;--card:#13171c;--line:#222932;--tx:#e8edf2;--mut:#8a96a3;--pos:#34d3a0;--neg:#ff6b6b;--amb:#f5b942;--gray:#5b6672}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{padding:max(14px,env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.flat,.none{color:var(--mut)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gray);flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.dot.green{background:var(--pos)}.dot.amber{background:var(--amb)}.dot.red{background:var(--neg)}.dot.gray{background:var(--gray)}
+.pill{font-size:12px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pill.stale{color:#fff;background:#b3261e;border-color:#b3261e}
+.sub{color:var(--mut);font-size:12.5px;margin:2px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+.lbl{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px}
+.grid .v{font-size:17px;font-weight:600}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.sep{border-top:1px dashed var(--line);margin:12px 0 0;padding-top:10px}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{flex:1;background:none;border:0;color:var(--mut);font:600 14px inherit;padding:9px;border-radius:9px}
+.tabs button.on{background:#1d242c;color:var(--tx)}
+.bot{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:start}
+.bot .nm{font-weight:600}.bot .st{font-size:11.5px;color:var(--mut)}
+.bot .ln{grid-column:1/-1;font-size:13px;color:#b9c3cd;margin-top:6px;word-break:break-word}
+.bot .pn{text-align:right;font-weight:700;font-size:17px}
+.bot .pl{font-size:10.5px;color:var(--mut);text-align:right}
+.bot svg{grid-column:1/-1;margin-top:8px;width:100%;height:34px;display:block}
+.halted{opacity:.78}.badge{font-size:10.5px;font-weight:700;color:var(--amb);border:1px solid #4a3a14;border-radius:5px;padding:1px 5px;margin-left:6px;letter-spacing:.04em}
+.bar{height:10px;border-radius:6px;background:#1b222a;overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;background:var(--pos);border-radius:6px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.hist{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:10px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mut)}
+.hist i{width:100%;border-radius:4px 4px 0 0;min-height:2px}
+a.btn{display:block;text-align:center;text-decoration:none;color:var(--tx);background:#1d242c;border:1px solid var(--line);border-radius:12px;padding:13px;font-weight:600;margin-top:14px}
+.foot{color:var(--mut);font-size:11.5px;text-align:center;margin-top:12px}
+.hide{display:none}
+#chart{width:100%;height:150px;display:block}
+.leg{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.leg b{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="dot" id="hdot"></span><span>New Bot</span><span class="pill" id="hstat">…</span></div>
+  <span class="pill" id="age">loading…</span>
+</div>
+<div class="sub" id="hsub">Head of Emery's paper trading desk</div>
+
+<div class="card">
+  <div class="lbl">Kalshi paper main book · bankroll</div>
+  <div class="big num" id="kbank">—</div>
+  <div class="note" id="kstart">started at $1,000</div>
+  <div class="grid">
+    <div><div class="lbl">Today, realized net</div><div class="v num" id="knet">—</div></div>
+    <div><div class="lbl">Trades</div><div class="v num" id="ktr">—</div></div>
+    <div><div class="lbl">Wins / losses</div><div class="v num" id="kwl">—</div></div>
+    <div><div class="lbl">Fees paid</div><div class="v num" id="kfee">—</div></div>
+  </div>
+  <div class="sep">
+    <div class="lbl">Unrealized, shown separately</div>
+    <div class="v num" id="kunr" style="font-size:17px;font-weight:600">—</div>
+    <div class="note" id="kunrn"></div>
+  </div>
+  <div class="sep">
+    <div class="lbl">Desk total today · live books</div>
+    <div class="v num" id="comb" style="font-size:17px;font-weight:600">—</div>
+    <div class="note" id="combn"></div>
+  </div>
+</div>
+
+<div class="tabs"><button id="t1" class="on">Live</button><button id="t2">Daily P&amp;L</button></div>
+
+<div id="p1">
+  <div class="card">
+    <div class="lbl">Cumulative paper P&amp;L today · per minute</div>
+    <svg id="chart" viewBox="0 0 340 150" preserveAspectRatio="none"></svg>
+    <div class="leg" id="leg"></div>
+  </div>
+  <div id="bots"></div>
+</div>
+
+<div id="p2" class="hide">
+  <div class="card">
+    <div class="lbl">Today vs $100/day goal</div>
+    <div class="big num" id="dcomb">—</div>
+    <div class="bar"><i id="dbar" style="width:0"></i></div>
+    <div class="note" id="dgoal"></div>
+  </div>
+  <div class="card" id="dsurf"></div>
+  <div class="card"><div class="lbl">Recent days · Kalshi main book, realized</div><div class="hist" id="dhist"></div><div class="note" id="dhn"></div></div>
+</div>
+
+<a class="btn" href="https://cursor.com/" target="_blank" rel="noopener">Message New Bot</a>
+<div class="foot">Paper only · read-only · no real orders<br><span id="foot"></span></div>
+
+<script>
+(function(){
+"use strict";
+var USER="ekpalmer6-lang", GIST="ba71ae6b881ec24f9ba8c5df595fbc84";
+var RAW="https://gist.githubusercontent.com/"+USER+"/"+GIST+"/raw/data.json";
+var API="https://api.github.com/gists/"+GIST;
+var data=null, lastOk=0, lastErr="";
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function cls(n){return n>0.004?"pos":n<-0.004?"neg":"flat"}
+function usd(n,sg){if(n==null||isNaN(n))return "—";var a=Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});return (n<0?"−":sg&&n>0?"+":"")+"$"+a}
+function setv(id,t,c){var e=$(id);e.textContent=t;if(c!==undefined)e.className=e.className.replace(/\b(pos|neg|flat|none)\b/g,"").trim()+" "+c}
+
+function spark(arr,color,w,h){
+  if(!arr)return "";var v=arr.filter(function(x){return x!=null});if(v.length<2)return "";
+  var mn=Math.min(0,Math.min.apply(null,v)),mx=Math.max(0,Math.max.apply(null,v));if(mx===mn){mx=mn+1}
+  var n=arr.length,pts=[];
+  arr.forEach(function(x,i){if(x==null)return;pts.push((i/(n-1)*w).toFixed(1)+","+(h-2-(x-mn)/(mx-mn)*(h-4)).toFixed(1))});
+  var zy=(h-2-(0-mn)/(mx-mn)*(h-4)).toFixed(1);
+  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><line x1="0" x2="'+w+'" y1="'+zy+'" y2="'+zy+'" stroke="#2a323b" stroke-dasharray="3 3"/><polyline fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linejoin="round" points="'+pts.join(" ")+'"/></svg>';
+}
+function bigChart(s){
+  var W=340,H=150,P=4,el=$("chart");
+  var defs=[["combined","Desk total (realized)","#34d3a0",""],["kalshi_marked","Kalshi incl. unrealized","#7aa7ff","4 3"]];
+  var all=[];defs.forEach(function(d){var a=s.books[d[0]];if(a)a.forEach(function(x){if(x!=null)all.push(x)})});
+  if(all.length<2){el.innerHTML="";$("leg").textContent="Not enough minutes yet";return}
+  var mn=Math.min(0,Math.min.apply(null,all)),mx=Math.max(0,Math.max.apply(null,all));if(mx===mn)mx=mn+1;
+  var y=function(v){return P+(H-2*P)*(1-(v-mn)/(mx-mn))},out="";
+  out+='<line x1="0" x2="'+W+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#2a323b" stroke-dasharray="3 3"/>';
+  defs.forEach(function(d){var a=s.books[d[0]];if(!a)return;var n=a.length,pts=[];
+    a.forEach(function(x,i){if(x!=null)pts.push((i/(n-1)*W).toFixed(1)+","+y(x).toFixed(1))});
+    if(pts.length>1)out+='<polyline fill="none" stroke="'+d[2]+'" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="'+d[3]+'" stroke-linejoin="round" points="'+pts.join(" ")+'"/>'});
+  el.innerHTML=out;
+  var t0=new Date(s.t0_ms),t1=new Date(s.t0_ms+(s.n-1)*60000),f=function(d){return d.toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"})};
+  $("leg").innerHTML=defs.map(function(d){return '<span><b style="border-color:'+d[2]+'"></b>'+d[1]+'</span>'}).join("")+'<span>'+f(t0)+' → '+f(t1)+' ET · range '+usd(mn)+' to '+usd(mx)+'</span>';
+}
+function render(){
+  if(!data)return;var d=data,h=d.head,k=h.kalshi;
+  $("hdot").className="dot "+h.dot;$("hstat").textContent=h.bots_line;$("hsub").textContent=h.subtitle+" · "+h.date_label;
+  if(k){
+    setv("kbank",usd(k.bankroll_usd));$("kstart").textContent="started at "+usd(k.start_bankroll_usd)+" · "+k.bankroll_basis;
+    setv("knet",usd(k.today_net_usd,1),cls(k.today_net_usd));$("ktr").textContent=k.trades;
+    $("kwl").textContent=k.wins+" W / "+k.losses+" L"+(k.win_rate!=null?" · "+Math.round(k.win_rate*100)+"%":"");$("kfee").textContent=usd(k.fees_usd);
+    setv("kunr",usd(k.unrealized_usd,1),cls(k.unrealized_usd));
+    $("kunrn").textContent=k.open_positions+" open · exposure "+usd(k.open_exposure_usd)+" · marked equity "+usd(k.equity_marked_usd)+". "+k.unrealized_basis+".";
+  }
+  setv("comb",h.combined_pnl,h.combined_tone);$("combn").textContent=h.combined_basis;
+  var s=d.series,bh="";
+  if(s)bigChart(s);
+  d.bots.forEach(function(b){
+    var halted=b.state==="halted",col=b.pnl_tone==="neg"?"#ff6b6b":"#34d3a0";
+    var sp=b.spark&&s&&s.books[b.spark]?spark(s.books[b.spark],col,300,34):"";
+    if(halted&&!sp)sp='<div class="note">Stopped — no live series. Numbers are frozen.</div>';
+    bh+='<div class="card bot'+(halted?' halted':'')+'"><span class="dot '+esc(b.dot)+'" style="margin-top:6px"></span><div><div class="nm">'+esc(b.name)+(halted?'<span class="badge">HALTED</span>':'')+'</div><div class="st">'+esc(b.state)+' · '+esc(b.updated_et)+'</div></div><div><div class="pn num '+esc(b.pnl_tone)+'">'+esc(b.pnl)+'</div><div class="pl">'+esc(b.pnl_label)+'</div></div><div class="ln">'+esc(b.line)+'</div>'+sp+'</div>';
+  });
+  $("bots").innerHTML=bh;
+  var dl=d.daily;setv("dcomb",dl.combined_pnl,dl.combined_tone);$("dbar").style.width=dl.goal_progress_pct+"%";$("dgoal").textContent=dl.goal_text+" · "+dl.date_label;
+  $("dsurf").innerHTML=dl.surfaces.map(function(x){return '<div class="row"><div><div style="font-weight:600">'+esc(x.name)+'</div><div class="note" style="margin:2px 0 0">'+esc(x.record)+' · fees '+esc(x.fees)+'<br>'+esc(x.note)+'</div></div><div class="num '+esc(x.tone)+'" style="font-weight:700">'+esc(x.pnl)+'</div></div>'}).join("");
+  var mx=Math.max.apply(null,dl.history.map(function(x){return Math.abs(x.pnl_usd)}).concat([dl.goal_usd]));
+  $("dhist").innerHTML=dl.history.map(function(x){var hh=Math.max(2,Math.abs(x.pnl_usd)/mx*70);return '<div><span class="num '+esc(x.tone)+'">'+esc(x.pnl)+'</span><i style="height:'+hh+'px;background:'+(x.pnl_usd<0?'var(--neg)':'var(--pos)')+'"></i><span>'+esc(x.label.replace(" (today)",""))+'</span></div>'}).join("");
+  $("dhn").textContent=dl.history_note;
+  $("foot").textContent="Data built "+new Date(d.built_at_ms).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit",second:"2-digit"})+" ET · refreshes every 60s";
+  tick();
+}
+function tick(){
+  var a=$("age");if(!data){return}
+  var s=Math.max(0,Math.round((Date.now()-data.built_at_ms)/1000));
+  var t=s<90?s+"s":Math.floor(s/60)+"m "+(s%60)+"s";
+  a.textContent="updated "+t+" ago";a.className="pill"+(s>180?" stale":"");
+  if(s>180)a.textContent+=" · stale";
+}
+function pickData(j){return j&&j.built_at_ms&&j.head?j:null}
+function getJson(url,opts){return fetch(url,opts).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r})}
+function fromRaw(){return getJson(RAW+"?cb="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(pickData)}
+function fromApi(){return getJson(API,{cache:"no-cache",headers:{Accept:"application/vnd.github+json"}}).then(function(r){return r.json()}).then(function(g){var f=g.files&&g.files["data.json"];if(!f)throw new Error("no file");if(f.truncated)return getJson(f.raw_url,{cache:"no-store"}).then(function(r){return r.json()});return JSON.parse(f.content)}).then(pickData)}
+function load(){
+  var done=function(j){if(!j)throw new Error("bad data");if(!data||j.built_at_ms>=data.built_at_ms){data=j;try{localStorage.setItem("btcdesk",JSON.stringify(j))}catch(e){}}lastOk=Date.now();render()};
+  return fromRaw().then(done).catch(function(){return fromApi().then(done)}).catch(function(e){lastErr=String(e&&e.message||e);var a=$("age");if(data){tick();a.textContent+=" · offline"}else a.textContent="can't load feed"});
+}
+try{var c=JSON.parse(localStorage.getItem("btcdesk"));if(pickData(c)){data=c;render()}}catch(e){}
+function tab(n){$("p1").className=n===1?"":"hide";$("p2").className=n===2?"":"hide";$("t1").className=n===1?"on":"";$("t2").className=n===2?"on":""}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+load();setInterval(load,60000);setInterval(tick,1000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastOk>20000)load()});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
