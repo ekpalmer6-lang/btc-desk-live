@@ -41,7 +41,7 @@ body{padding:max(14px,env(safe-area-inset-top)) 14px calc(28px + env(safe-area-i
 .bot .ln{grid-column:1/-1;font-size:13px;color:#b9c3cd;margin-top:6px;word-break:break-word}
 .bot .pn{text-align:right;font-weight:700;font-size:17px}
 .bot .pl{font-size:10.5px;color:var(--mut);text-align:right}
-.bot svg{grid-column:1/-1;margin-top:8px;width:100%;height:34px;display:block}
+.bot>.note{grid-column:1/-1}.bot svg{grid-column:1/-1;margin-top:8px;width:100%;height:34px;display:block}
 .halted{opacity:.78}.badge{font-size:10.5px;font-weight:700;color:var(--amb);border:1px solid #4a3a14;border-radius:5px;padding:1px 5px;margin-left:6px;letter-spacing:.04em}
 .bar{height:10px;border-radius:6px;background:#1b222a;overflow:hidden;margin:10px 0 6px}
 .bar>i{display:block;height:100%;background:var(--pos);border-radius:6px}
@@ -60,10 +60,10 @@ a.btn{display:block;text-align:center;text-decoration:none;color:var(--tx);backg
 </head>
 <body>
 <div class="top">
-  <div class="brand"><span class="dot" id="hdot"></span><span>New Bot</span><span class="pill" id="hstat">…</span></div>
+  <div class="brand"><span class="dot" id="hdot"></span><span>New Bot</span></div>
   <span class="pill" id="age">loading…</span>
 </div>
-<div class="sub" id="hsub">Head of Emery's paper trading desk</div>
+<div class="sub"><span id="hstat">…</span> · <span id="hsub"></span></div>
 
 <div class="card">
   <div class="lbl">Kalshi paper main book · bankroll</div>
@@ -150,7 +150,7 @@ function bigChart(s){
 }
 function render(){
   if(!data)return;var d=data,h=d.head,k=h.kalshi;
-  $("hdot").className="dot "+h.dot;$("hstat").textContent=h.bots_line;$("hsub").textContent=h.subtitle+" · "+h.date_label;
+  $("hdot").className="dot "+h.dot;$("hstat").textContent=h.bots_line;$("hsub").textContent=h.date_label;
   if(k){
     setv("kbank",usd(k.bankroll_usd));$("kstart").textContent="started at "+usd(k.start_bankroll_usd)+" · "+k.bankroll_basis;
     setv("knet",usd(k.today_net_usd,1),cls(k.today_net_usd));$("ktr").textContent=k.trades;
